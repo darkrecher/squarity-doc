@@ -889,5 +889,6 @@ Et en plus c'est une occasion de dépenser des pièces.
 
 Du coup, on peut puet-être oublier cette histoire de détecteur. Tous les numéros et les couleurs des cases révélées sont systématiquement visibles. On verra dans un épisode 2 du jeu (si jamais on y arrive).
 
+Faut pas que ce soit que des rectangles d'isolation, sinon c'est chiant. Il faut un upgrade pour permettre de faire autre chose que des rectangles, et des upgrade pour les bords et les coins.
 
 

@@ -1,0 +1,10 @@
+{
+    "url_tileset": "https://raw.githubusercontent.com/darkrecher/squarity-doc/refs/heads/master/jeux/radioactive_sweeper/radioactive_tileset.png",
+    "filename_json_conf": "json_conf.txt",
+    "filename_code_main": "main.py",
+
+    "additional_details": {
+        "game_url": "http://localhost:5173/game/#fetchez_tutorial_currentdev",
+        "final_url_tileset": "https://raw.githubusercontent.com/darkrecher/squarity-doc/refs/heads/master/jeux/radioactive_sweeper/radioactive_tileset.png"
+    }
+}
