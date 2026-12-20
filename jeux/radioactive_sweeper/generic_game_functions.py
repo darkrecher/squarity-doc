@@ -1,3 +1,4 @@
+import squarity
 from squarity import Coord, GameObject
 
 def compute_gobjs_numeric_value(coord, value, coord_hundred=None, show_zero=False):
@@ -46,3 +47,30 @@ def display_ihm_rect(layer_dest, rect, color):
     for gobj in gobjs:
         layer_dest.add_game_object(gobj)
     return gobjs
+
+def iter_around_coord(coord, rect_limit=None, diagonals=True, instanciate_coord=False):
+    # TO-DO-LIB : fonction à mettre dans la lib de squarity.
+    center_x = coord.x
+    center_y = coord.y
+    if not instanciate_coord:
+        coord_cur = Coord(center_x, center_y)
+
+    dirs = squarity.dirs.as_list
+    if not diagonals:
+        dirs = dirs[::2]
+
+    for cur_dir in dirs:
+        if instanciate_coord:
+            coord_cur = Coord(
+                center_x + cur_dir.vector[0],
+                center_y + cur_dir.vector[1],
+            )
+        else:
+            coord_cur.x = center_x + cur_dir.vector[0]
+            coord_cur.y = center_y + cur_dir.vector[1]
+
+        if rect_limit is None or rect_limit.in_bounds(coord_cur):
+            yield coord_cur
+
+
+

@@ -8,6 +8,8 @@
 # TODO : redessiner les barils, vu de haut.
 # TODO : dessin de dôme cassé.
 # TODO : quand on vient de poser un dôme, on le sélectionne automatiquement. En général si on vient de s'acheter un truc, c'est pour s'en servir.
+# TODO : le baril désactivé ne doit pas montrer son ancienne couleur. On s'en fout.
+# TODO : image de bloc craquelés
 
 from constants import INDEX_LEVEL, GAME_RECT
 
@@ -15,6 +17,7 @@ import random
 import squarity
 from squarity import Coord, GameObject
 
+from generic_game_functions import iter_around_coord
 from radioactivity_definitions import RadColor
 from radioactivity_layer import RadioactivityLayer
 from interaction_base import InteracResType
@@ -71,11 +74,15 @@ class GameModel(squarity.GameModelBase):
         for c in squarity.Sequencer.iter_on_rect(GAME_RECT):
             tile = self.layer_has_building.get_tile(c)
             tile.has_b = False
+        self.rect_shop = squarity.Rect(SHOP_POSITION.x, SHOP_POSITION.y, 2, 2)
+        self.loot_manager = LootManager(self.layer_movable_objs_1, self.rect_shop)
+        self.main_shop = MainShop(self.rect_shop, self.layer_shop_ihm, self.loot_manager)
         # TODO : faut pas passer les name en param. C'est en dur dans la classe héritée.
         self.interact_mode_reveal = InteractionRevealTile(
             "reveal_tile",
             self.layer_radact,
             self.layer_block,
+            self.loot_manager,
             self.end_game_with_fail
         )
         self.interact_mode_use_desac_dome = InteractionUseDesacDome(
@@ -86,9 +93,6 @@ class GameModel(squarity.GameModelBase):
         )
         self.cur_interac_mode = self.interact_mode_reveal
         self.stacked_interact_mode = []
-        self.rect_shop = squarity.Rect(SHOP_POSITION.x, SHOP_POSITION.y, 2, 2)
-        self.loot_manager = LootManager(self.layer_movable_objs_1, self.rect_shop)
-        self.main_shop = MainShop(self.rect_shop, self.layer_shop_ihm, self.loot_manager)
         for c in squarity.Sequencer.iter_on_rect(self.rect_shop):
             tile = self.layer_has_building.get_tile(c)
             tile.has_b = True
@@ -160,6 +164,7 @@ class GameModel(squarity.GameModelBase):
             self.put_barrels_level_2()
 
         self.layer_radact.compute_rad_indicators()
+        self.nb_crackled_blocks = 0
 
     # TODO : init_window_base et init_window_background à mettre dans une classe statique.
     def init_window_background(self, layer_window_bg):
@@ -317,6 +322,12 @@ class GameModel(squarity.GameModelBase):
             print(self.end_game_phrase)
             print(f"score: {final_score}")
 
+    def crackle_block(self, coord):
+        gobj_block = next(iter(self.layer_block.get_game_objects(coord)), None)
+        if gobj_block and gobj_block.sprite_name != "crackled_block":
+            gobj_block.sprite_name = "crackled_block"
+            self.nb_crackled_blocks += 1
+
     def process_desactivation_anim(self, desac_result):
         # FUTURE LIB : c'est relou cette gestion avec des callbacks.
         # Si je pouvais arriver à faire du async/await dans squarity, ce serait trop cool.
@@ -368,6 +379,10 @@ class GameModel(squarity.GameModelBase):
                     desac_result.rad_color,
                     desac_result.coord_desac
                 )
+            for coord_around in iter_around_coord(desac_result.coord_desac, GAME_RECT):
+                print(coord_around)
+                if not self.layer_radact.get_tile(coord_around).barrel_strength:
+                    self.crackle_block(coord_around)
             delay_ms = 300
             desac_result.anim_step += 1
 
@@ -504,6 +519,8 @@ class GameModel(squarity.GameModelBase):
             event_result = interac_result.event_result
         else:
             event_result = None
+
+        self.loot_manager.remove_ended_anim_gobjs()
 
         return event_result
 

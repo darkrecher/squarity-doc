@@ -892,3 +892,15 @@ Du coup, on peut puet-être oublier cette histoire de détecteur. Tous les numé
 Faut pas que ce soit que des rectangles d'isolation, sinon c'est chiant. Il faut un upgrade pour permettre de faire autre chose que des rectangles, et des upgrade pour les bords et les coins.
 
 
+truc qu'on peut acheter (re)
+
+ - les 4 dômes
+ - labo
+ - isolateur
+ - robot qui va réléver automatiquement
+ - flags
+ - un bâtiment qui affiche le nombre de pièces et d'XP, et le nomble de barils de chaque couleur, quand on clique dessus.
+ - robot qui va enlever un baril désactivé
+
+
+église (si le niveau est fini), mais on la met pas dans la liste

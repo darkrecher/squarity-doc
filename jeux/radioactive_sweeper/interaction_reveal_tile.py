@@ -8,11 +8,13 @@ class InteractionRevealTile(InteractionBase):
         name,
         layer_radact,
         layer_block,
+        loot_manager,
         end_game_with_fail,
     ):
         super().__init__(name)
         self.layer_radact = layer_radact
         self.layer_block = layer_block
+        self.loot_manager = loot_manager
         # TODO : peut-être que la fin d'une partie (échec ou victoire)
         # pourrait être un mode d'interaction spécifique.
         self.end_game_with_fail = end_game_with_fail
@@ -22,5 +24,6 @@ class InteractionRevealTile(InteractionBase):
             self.end_game_with_fail(
                 "Fail !!! Cliquez sur Exécutez pour recommencer une partie."
             )
-        else:
+        elif self.layer_block.get_game_objects(coord):
             self.layer_block.remove_at_coord(coord)
+            self.loot_manager.earn_money_from_tile(coord)

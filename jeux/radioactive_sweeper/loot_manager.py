@@ -8,6 +8,7 @@ from radioactivity_definitions import NB_RAD_COLOR, NAME_FROM_RAD_COLOR
 class LootManager():
 
     LOOT_SLOWNESS = 15
+    OFFSET_OUT = -1000
 
     def __init__(self, layer_loot, rect_shop):
         self.layer_loot = layer_loot
@@ -17,6 +18,7 @@ class LootManager():
         # Ou alors c'est un objet qui donne la money initiale.
         self.money = 5
         self.flasks = [0, 0, 0]
+        self.gobjs_money_moving = []
 
     def can_pay(self, money_to_pay, flasks_to_pay):
         to_pay = [money_to_pay] + flasks_to_pay
@@ -43,6 +45,39 @@ class LootManager():
 
     def get_score(self):
         return self.money + sum(self.flasks)
+
+    def earn_money_from_tile(self, coord_money):
+        self.money += 1
+        # TODO : on met ces objets dans une list de réserve.
+        # Comme ça, pas besoin d'en créer/détruire à chaque fois. Ce sera mieux pour la mémoire.
+        gobj_money = GameObject(
+            coord_money,
+            "money",
+            image_modifier=squarity.ComponentImageModifier()
+        )
+        gobj_money.image_modifier.add_transition(
+            squarity.TransitionSteps(
+                "area_offset_y",
+                ((200, -1.1), (0, self.OFFSET_OUT))
+            )
+        )
+        self.gobjs_money_moving.append(gobj_money)
+        self.layer_loot.add_game_object(gobj_money)
+
+    def remove_ended_anim_gobjs(self):
+        if not self.gobjs_money_moving:
+            return
+        gobjs_to_remove = []
+        for gobj in self.gobjs_money_moving:
+            if (
+                gobj.image_modifier.area_offset_y == self.OFFSET_OUT
+                and gobj.get_nb_undone_transitions() == 0
+            ):
+                gobjs_to_remove.append(gobj)
+        for gobj in gobjs_to_remove:
+            self.layer_loot.remove_game_object(gobj)
+            self.gobjs_money_moving.remove(gobj)
+
 
     def _add_transitions_to_gobj_loot(self, gobj_loot, delay_index, coord_start, area_offset_start):
         delay_before_move = 800 + delay_index * 50
