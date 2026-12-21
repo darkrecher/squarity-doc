@@ -891,16 +891,27 @@ Du coup, on peut puet-être oublier cette histoire de détecteur. Tous les numé
 
 Faut pas que ce soit que des rectangles d'isolation, sinon c'est chiant. Il faut un upgrade pour permettre de faire autre chose que des rectangles, et des upgrade pour les bords et les coins.
 
+## Calcul du knowledge en fonction des flasks
 
-truc qu'on peut acheter (re)
+1, 3, 5, 8
+
+4 différentes * 8 + 3 différentes * 5 + 2 diférentes * 3 + 1 + fiole_blanche * 1
+
+yypggpgygggyygpygpypypgpygppp
+gppggyywwwwpy
+
+10, 10, 9, 13
+63 knowledge (encore plus si y 'a une 4ème couleur de fiole)
+
+## truc qu'on peut acheter (re)
 
  - les 4 dômes
  - labo
- - isolateur
- - robot qui va réléver automatiquement
- - flags
- - un bâtiment qui affiche le nombre de pièces et d'XP, et le nomble de barils de chaque couleur, quand on clique dessus.
- - robot qui va enlever un baril désactivé
+ - isolateur : 6Kn. upgrade freeshape : 15Kn. upgrade de bord : 30K. upgrade de coin : 40Kn
+ - robot qui va réléver automatiquement : 40Kn pour la portée la plus longue
+ - flags : 10Kn, upgrade auto desak : 30Kn
+ - un bâtiment qui affiche le nombre de pièces et d'XP, et le nombre de barils de chaque couleur, quand on clique dessus. 10Kn (il est bof, ce truc)
+ - robot qui va enlever un baril désactivé : 20Kn
 
 
 église (si le niveau est fini), mais on la met pas dans la liste

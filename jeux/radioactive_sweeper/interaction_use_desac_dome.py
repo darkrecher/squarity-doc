@@ -19,13 +19,13 @@ class InteractionUseDesacDome(InteractionBase):
         name,
         layer_ihm,
         end_game_with_fail,
-        process_desactivation_anim
+        process_desactivation
     ):
         super().__init__(name)
         self.can_change_interaction_mode = True
         self.layer_ihm = layer_ihm
         self.end_game_with_fail = end_game_with_fail
-        self.process_desactivation_anim = process_desactivation_anim
+        self.process_desactivation = process_desactivation
         self.desac_domes = []
         self.selected_dome = None
         self.gobjs_red_crosses = []
@@ -85,7 +85,7 @@ class InteractionUseDesacDome(InteractionBase):
             desac_result.compute_dome_travel_delay(fixed_desac_dome.coord_dome)
             self.selected_dome = None
             event_result = squarity.EventResult()
-            func = lambda: self.process_desactivation_anim(desac_result)
+            func = lambda: self.process_desactivation(desac_result)
             event_result.add_delayed_callback(squarity.DelayedCallBack(1, func))
             event_result.plocks_custom.append("lock_desactivation")
             return InteracResult("reveal_tile", event_result=event_result)

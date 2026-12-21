@@ -150,16 +150,6 @@ class DesacDome():
             dome_rotation = self.dome_rotations[rot_index_try]
             offsets = dome_rotation.offset_positions_to_check
             all_around_ok = True
-            for offset in offsets:
-                coord_to_check = coord_desac.clone().move_by_vect(offset)
-                if not GAME_RECT.in_bounds(coord_to_check):
-                    #print("coord_to_check out of bounds", coord_to_check, GAME_RECT)
-                    all_around_ok = False
-                    break
-                if not self.game.is_revealed(coord_to_check):
-                    #print("coord_to_check fails", coord_to_check)
-                    all_around_ok = False
-                    break
             if all_around_ok:
                 possible_rot_ok = rot_index_try, rot_steps
                 break
@@ -181,13 +171,9 @@ class DesacDome():
         else:
             rot_steps = list(rot_steps_ok)
 
-        tile_radac = self.game.layer_radact.get_tile(coord_desac)
-        if tile_radac.barrel_color is None:
-            print("EPIC FAIL! Vous méritez de perdre la partie !!")
-            desac_res = DesacRes.FAIL_BREAK_NO_BARREL
-            rad_color_res = None
-        elif tile_radac.barrel_color != self.rad_color:
-            print("EPIC FAIL! Vous méritez de perdre la partie !!")
+        tile = self.game.layer_radact.get_tile(coord_desac)
+        if tile.barrel_strength and tile.barrel_color != self.rad_color:
+            print("EPIC FAIL! !!")
             desac_res = DesacRes.FAIL_BREAK_COLOR_MISMATCH
             rad_color_res = None
         else:

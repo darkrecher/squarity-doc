@@ -48,7 +48,7 @@ def display_ihm_rect(layer_dest, rect, color):
         layer_dest.add_game_object(gobj)
     return gobjs
 
-def iter_around_coord(coord, rect_limit=None, diagonals=True, instanciate_coord=False):
+def iter_around(coord, rect_limit=None, diagonals=True, instanciate_coord=False):
     # TO-DO-LIB : fonction à mettre dans la lib de squarity.
     center_x = coord.x
     center_y = coord.y

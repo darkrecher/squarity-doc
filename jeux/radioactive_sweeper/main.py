@@ -17,7 +17,7 @@ import random
 import squarity
 from squarity import Coord, GameObject
 
-from generic_game_functions import iter_around_coord
+from generic_game_functions import iter_around
 from radioactivity_definitions import RadColor
 from radioactivity_layer import RadioactivityLayer
 from interaction_base import InteracResType
@@ -89,7 +89,7 @@ class GameModel(squarity.GameModelBase):
             "use_desac_dome",
             self.layer_ihm,
             self.end_game_with_fail,
-            self.process_desactivation_anim,
+            self.process_desactivation,
         )
         self.cur_interac_mode = self.interact_mode_reveal
         self.stacked_interact_mode = []
@@ -328,7 +328,9 @@ class GameModel(squarity.GameModelBase):
             gobj_block.sprite_name = "crackled_block"
             self.nb_crackled_blocks += 1
 
-    def process_desactivation_anim(self, desac_result):
+    def process_desactivation(self, desac_result):
+        # Cette fonction s'occupe de gérer les animations dans le jeu, et aussi la game logic :
+        # deradioactivize, génération du loot, vérification des correspondances de couleurs ...
         # FUTURE LIB : c'est relou cette gestion avec des callbacks.
         # Si je pouvais arriver à faire du async/await dans squarity, ce serait trop cool.
         delay_ms = None
@@ -360,29 +362,34 @@ class GameModel(squarity.GameModelBase):
             delay_ms = dome_move_delay + 300
             desac_result.anim_step += 1
 
-
         #  TODO : animation avec une explosion dans le dôme. Boum !!!
         elif desac_result.anim_step == 2:
-            # C'est conceptuellement assez moche. On croit que la fonction process_desactivation_anim
-            # ne s'occupe que de gérer des animations dans le jeu, alors qu'elle contient de la game logic,
-            # et elle modifie la situation du jeu. Elle appelle deradioactivize et break_dome. Pas mieux.
-            # TODO : fonction "must break"
-            if desac_result.desac_res in (DesacRes.FAIL_BREAK_COLOR_MISMATCH, DesacRes.FAIL_BREAK_NO_BARREL):
-                # On casse le dôme !
-                desac_result.desac_dome.break_dome()
-            else:
-                # Désactivation de la case, ajout des objets de loot (qui se débrouillent pour se déplacer).
-                self.deradioactivize(desac_result.coord_desac)
-                fixed_desac_dome = desac_result.desac_dome.get_fixed_dome_cur()
-                self.loot_manager.add_loot_gobjs_from_desac(
-                    fixed_desac_dome,
-                    desac_result.rad_color,
-                    desac_result.coord_desac
+            all_revealed_around = True
+            coord_desac = desac_result.coord_desac
+            for c_around in iter_around(coord_desac, GAME_RECT):
+                if not self.is_revealed(c_around):
+                    all_revealed_around = False
+                if not self.layer_radact.get_tile(c_around).barrel_strength:
+                    self.crackle_block(c_around)
+            if desac_result.desac_res == DesacRes.FAIL_BREAK_COLOR_MISMATCH:
+                self.end_game_with_fail(
+                    "Ce n'était pas la bonne couleur de radioactivité !! "
+                    "Cliquez sur Exécuter pour recommencer une partie."
                 )
-            for coord_around in iter_around_coord(desac_result.coord_desac, GAME_RECT):
-                print(coord_around)
-                if not self.layer_radact.get_tile(coord_around).barrel_strength:
-                    self.crackle_block(coord_around)
+                # TODO : plus besoin de la notion de cassage de dôme.
+                # desac_result.desac_dome.break_dome()
+            else:
+                if self.layer_radact.get_tile(coord_desac).barrel_strength:
+                    # Désactivation du baril radioactif
+                    self.deradioactivize(coord_desac)
+                    if all_revealed_around:
+                        # Ajout du flask de loot, si la zone autour a été entièrement révélée
+                        self.loot_manager.add_gobj_flask_from_desac(
+                            desac_result.rad_color,
+                            coord_desac
+                        )
+                else:
+                    self.crackle_block(coord_desac)
             delay_ms = 300
             desac_result.anim_step += 1
 
@@ -414,7 +421,7 @@ class GameModel(squarity.GameModelBase):
             #print("ok release lock")
             ev.punlocks_custom.append("lock_desactivation")
         else:
-            func = lambda: self.process_desactivation_anim(desac_result)
+            func = lambda: self.process_desactivation(desac_result)
             ev.add_delayed_callback(squarity.DelayedCallBack(delay_ms, func))
         return ev
 

@@ -12,13 +12,14 @@ class LootManager():
 
     def __init__(self, layer_loot, rect_shop):
         self.layer_loot = layer_loot
+        # TODO : deux coord_dest : shop pour la money, labo pour les flasks.
         self.coord_dest = rect_shop.coord_upleft()
         # TODO : il faut qu'on puisse configurer le niveau,
         # pour dire combien on a de money au départ.
         # Ou alors c'est un objet qui donne la money initiale.
         self.money = 5
-        self.flasks = [0, 0, 0]
-        self.gobjs_money_moving = []
+        self.flasks = [0 for _ in range(NB_RAD_COLOR)]
+        self.gobjs_loot_moving = []
 
     def can_pay(self, money_to_pay, flasks_to_pay):
         to_pay = [money_to_pay] + flasks_to_pay
@@ -61,14 +62,14 @@ class LootManager():
                 ((200, -1.1), (0, self.OFFSET_OUT))
             )
         )
-        self.gobjs_money_moving.append(gobj_money)
+        self.gobjs_loot_moving.append(gobj_money)
         self.layer_loot.add_game_object(gobj_money)
 
     def remove_ended_anim_gobjs(self):
-        if not self.gobjs_money_moving:
+        if not self.gobjs_loot_moving:
             return
         gobjs_to_remove = []
-        for gobj in self.gobjs_money_moving:
+        for gobj in self.gobjs_loot_moving:
             if (
                 gobj.image_modifier.area_offset_y == self.OFFSET_OUT
                 and gobj.get_nb_undone_transitions() == 0
@@ -76,13 +77,14 @@ class LootManager():
                 gobjs_to_remove.append(gobj)
         for gobj in gobjs_to_remove:
             self.layer_loot.remove_game_object(gobj)
-            self.gobjs_money_moving.remove(gobj)
+            self.gobjs_loot_moving.remove(gobj)
 
-
-    def _add_transitions_to_gobj_loot(self, gobj_loot, delay_index, coord_start, area_offset_start):
-        delay_before_move = 800 + delay_index * 50
-        d_x = (coord_start.x + area_offset_start[0] - self.coord_dest.x)
-        d_y = (coord_start.y + area_offset_start[1] - self.coord_dest.y)
+    def _add_transitions_to_flask(self, gobj_loot, coord_start):
+        index_color = int(gobj_loot.loot_color)
+        self.flasks[index_color] += 1
+        delay_before_move = 700
+        d_x = (coord_start.x - self.coord_dest.x)
+        d_y = (coord_start.y - self.coord_dest.y)
         dist = (d_x ** 2 + d_y ** 2) ** 0.5
         delay_move = int(dist * self.LOOT_SLOWNESS)
         gobj_loot.add_transition(
@@ -95,81 +97,32 @@ class LootManager():
             )
         )
         # TO-DO LIB : c'est pas pratique du tout,
-        # de devoir ajouter 2 transition pour une pauvre coord.
-        field_names = ("area_offset_x", "area_offset_y")
-        for ao_one_coord, field_name in zip(area_offset_start, field_names):
-            if ao_one_coord != 0.5:
-                gobj_loot.image_modifier.add_transition(
-                    squarity.TransitionSteps(
-                        field_name,
-                        (
-                            (delay_before_move, ao_one_coord),
-                            (delay_move, 0.5),
-                        )
+        # de devoir ajouter 2 transition pour un pauvre offset de coord.
+        for field_name in "area_offset_x", "area_offset_y":
+            gobj_loot.image_modifier.add_transition(
+                squarity.TransitionSteps(
+                    field_name,
+                    (
+                        (delay_before_move, 0.0),
+                        (delay_move, 0.5),
+                        (0, self.OFFSET_OUT),
                     )
                 )
-
-    def add_loot_gobjs_from_desac(self, fixed_desac_dome, color, coord_desac):
-        gobjs_loot_added = []
-        delay_indexes = list(range(len(
-            fixed_desac_dome.money_offset_details
-        )))
-        random.shuffle(delay_indexes)
-        for money_details, delay_index in zip(
-            fixed_desac_dome.money_offset_details,
-            delay_indexes
-        ):
-            coord_money = Coord(money_details[0], money_details[1])
-            coord_money.move_by_vect(coord_desac)
-            if len(money_details) >= 4:
-                area_offset_start = money_details[2:4]
-            else:
-                area_offset_start = [0.0, 0.0]
-            gobj_money = GameObject(
-                coord_money,
-                "money",
-                image_modifier=squarity.ComponentImageModifier(
-                    area_offset_x=area_offset_start[0],
-                    area_offset_y=area_offset_start[1]
-                )
-            )
-            gobj_money.loot_color = None
-            self.layer_loot.add_game_object(gobj_money)
-            self._add_transitions_to_gobj_loot(
-                gobj_money, delay_index, coord_money, area_offset_start
-            )
-            gobjs_loot_added.append(gobj_money)
-
-        if (0, 0) not in fixed_desac_dome.money_offset_details:
-            sprite_name_flask = "flask_" + NAME_FROM_RAD_COLOR[color]
-            gobj_flask = GameObject(
-                coord_desac,
-                sprite_name_flask,
-                image_modifier=squarity.ComponentImageModifier(
-                    area_scale_x=2.0,
-                    area_scale_y=2.0,
-                )
-            )
-            gobj_flask.loot_color = color
-            self.layer_loot.add_game_object(gobj_flask)
-            delay_index = len(fixed_desac_dome.money_offset_details)
-            self._add_transitions_to_gobj_loot(
-                gobj_flask, delay_index, coord_desac, (0, 0)
-            )
-            gobjs_loot_added.append(gobj_flask)
-
-        if gobjs_loot_added:
-            last_gobj = gobjs_loot_added[-1]
-            last_gobj.set_callback_end_transi(
-                lambda: self._remove_loot_gobjs(gobjs_loot_added)
             )
 
-    def _remove_loot_gobjs(self, gobjs_loot):
-        print("remove some gobj")
-        for gobj in gobjs_loot:
-            self.layer_loot.remove_game_object(gobj)
-            if gobj.loot_color is None:
-                self.money += 1
-            else:
-                index_color = int(gobj.loot_color)
-                self.flasks[index_color] += 1
+    def add_gobj_flask_from_desac(self, color, coord_desac):
+        gobj_flask = GameObject(
+            coord_desac,
+            "flask_" + NAME_FROM_RAD_COLOR[color],
+            image_modifier=squarity.ComponentImageModifier(
+                area_scale_x=2.0,
+                area_scale_y=2.0,
+            )
+        )
+        gobj_flask.loot_color = color
+        self.layer_loot.add_game_object(gobj_flask)
+        # TODO : si pas de labo sur la map, on ajoute pas la transition tout de suite.
+        # le flask reste dans l'aire de jeu, en attendant de construire le labo.
+        self._add_transitions_to_flask(gobj_flask, coord_desac)
+        self.gobjs_loot_moving.append(gobj_flask)
+
