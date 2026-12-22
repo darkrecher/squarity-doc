@@ -434,10 +434,11 @@ class GameModel(squarity.GameModelBase):
                     interac_result.next_interac_id
                 ]
                 self.cur_interac_mode.on_enter()
-                print("stack. new is:", self.cur_interac_mode.name)
+                print("stacking. new is:", self.cur_interac_mode.name)
+                print("stack is ", self.stacked_interact_mode)
             elif irt == InteracResType.UNSTACK_INTERAC_MODE:
                 self.cur_interac_mode.on_out()
-                self.cur_interac_mode = self.stacked_interact_mode.pop(0)
+                self.cur_interac_mode = self.stacked_interact_mode.pop()
                 print("unstack. back to:", self.cur_interac_mode.name)
             event_result = interac_result.event_result
         else:
