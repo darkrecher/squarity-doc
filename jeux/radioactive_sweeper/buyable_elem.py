@@ -7,14 +7,11 @@ from radioactivity_definitions import RadColor, NAME_FROM_RAD_COLOR, NB_RAD_COLO
 
 class BuyableElem():
 
-    # TODO : faudra virer le param building_size, puisque j'ai un param building. Et unlock_id aussi, en fait.
     def __init__(
-        self, price_money, price_flasks, building_size=(3, 3), unlock_id=None, buyable_once=True, associated_building=None
+        self, price_money, price_flasks, buyable_once=True, associated_building=None
     ):
         self.price_money = price_money
         self.price_flasks = price_flasks
-        self.building_size = building_size
-        self.unlock_id = unlock_id
         self.buyable_once = buyable_once
         self.associated_building = associated_building
         self.y_location = None
@@ -27,7 +24,7 @@ class BuyableElem():
         self.y_location = y
 
     def compute_gobjs_for_display(self):
-        # TODO : on les fabrique tous au début, pour ne pas avoir à les refabriquer à chaque fois.
+        # TODO : on fabrique tous les gobjs au début, pour ne pas avoir à les refabriquer à chaque fois.
         # Et à chaque compute, on redéfinit juste leurs coordonnées, car ils peuvent avoir changé de ligne.
         # La main shop s'occupe de les enlever et les remettre, pour qu'ils soient dans la bonne tile du layer.
         if self.y_location is None:
@@ -77,18 +74,6 @@ class BuyableElem():
         return gobjs
 
 
-class BuyableElemGroundBase(BuyableElem):
-    def _initialize_shop_gobjs(self):
-        gobj = GameObject(
-            Coord(0, 0),
-            "dome_ground_base",
-            image_modifier=squarity.ComponentImageModifier(
-                area_scale_x=0.33, area_scale_y=0.33,
-            )
-        )
-        return [ gobj ]
-
-
 class BuyableElemDesacDome(BuyableElem):
     def __init__(
         self, price_money, price_flasks, rad_color, associated_building
@@ -109,4 +94,3 @@ class BuyableElemDesacDome(BuyableElem):
             )
         )
         return [ gobj_dome, gobj_col ]
-

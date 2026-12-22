@@ -1,7 +1,7 @@
 import squarity
 
 from constants import GAME_RECT
-from interaction_base import InteractionBase, InteracResType, InteracResult
+from interaction_base import Interactions, InteractionBase, InteracResType, InteracResult
 
 
 """
@@ -36,7 +36,7 @@ class InteractionMainShop(InteractionBase):
         layer_window_frame,
         layer_shop_ihm,
     ):
-        super().__init__("main_shop")
+        super().__init__(Interactions.MAIN_SHOP)
         self.can_change_interaction_mode = True
         self.block_other_interactions = True
 
@@ -62,7 +62,7 @@ class InteractionMainShop(InteractionBase):
     def try_to_change_interaction_mode(self, coord):
         if self.main_shop.rect_shop.in_bounds(coord):
             return InteracResult(
-                "main_shop",
+                Interactions.MAIN_SHOP,
                 InteracResType.STACK_INTERAC_MODE,
             )
 
@@ -91,7 +91,7 @@ class InteractionMainShop(InteractionBase):
             else:
                 # Si le buyable n'a pas d'associated building, il faut faire autre chose ici.
                 # Mais pour l'instant, on n'a pas d'exemple, donc on laisse comme ça.
-                return InteracResult("place_building")
+                return InteracResult(Interactions.SELECT_BUILDING_POS)
         return None
 
     def on_out(self):

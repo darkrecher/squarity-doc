@@ -4,13 +4,10 @@ from squarity import GameObject
 
 from constants import GAME_RECT
 from generic_game_functions import display_ihm_rect
-from interaction_base import InteractionBase, InteracResType, InteracResult
+from interaction_base import Interactions, InteractionBase, InteracResType, InteracResult
 
 
-# TODO : renommer ça en Select Building Position.
-# Parce que ce mode d'interaction ne place pas vraiment de building,
-# il permet juste de choisir où on le met.
-class InteractionPlaceBuilding(InteractionBase):
+class InteractionSelectBuildingPos(InteractionBase):
 
     def __init__(
         self,
@@ -20,7 +17,7 @@ class InteractionPlaceBuilding(InteractionBase):
         is_tile_buildable,
         place_building
     ):
-        super().__init__("place_building")
+        super().__init__(Interactions.SELECT_BUILDING_POS)
         self.layer_ihm = layer_ihm
         self.layer_movable_objs = layer_movable_objs
         self.main_shop = main_shop
@@ -34,6 +31,7 @@ class InteractionPlaceBuilding(InteractionBase):
                 img_size_x=64, img_size_y=64,
             ),
         )
+        self.current_building = None
         self.building_size = None
         self.building_coord_to_confirm = None
         self.ihm_gobjs = []
@@ -47,7 +45,8 @@ class InteractionPlaceBuilding(InteractionBase):
             self.main_shop.selected_buyable
             and self.main_shop.selected_buyable.associated_building
         ):
-            self.building_size = self.main_shop.selected_buyable.associated_building.size
+            self.current_building = self.main_shop.selected_buyable.associated_building
+            self.building_size = self.current_building.size
         else:
             raise Exception(
                 "We must find other ways to transfer the building to build"
@@ -114,7 +113,13 @@ class InteractionPlaceBuilding(InteractionBase):
             self.layer_ihm.add_game_object(gobj)
         else:
             self.place_building(coord)
-            return InteracResult(None, InteracResType.UNSTACK_INTERAC_MODE)
+            if self.current_building.interaction_mode_on_placement:
+                print("interaction building paf", self.current_building.interaction_mode_on_placement)
+                return InteracResult(
+                    self.current_building.interaction_mode_on_placement
+                )
+            else:
+                return InteracResult(Interactions.REVEAL_TILE)
 
     def on_out(self):
         self.remove_ihm_gobjs()

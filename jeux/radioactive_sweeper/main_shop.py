@@ -3,34 +3,15 @@ from squarity import Coord, GameObject
 
 from constants import GAME_RECT
 from generic_game_functions import compute_gobjs_numeric_value
-from buyable_elem import BuyableElemGroundBase
 
 
 class MainShop():
 
-    def __init__(self, rect_shop, layer_shop_ihm, loot_manager):
+    def __init__(self, rect_shop, layer_shop_ihm, loot_manager, buyable_elements):
         self.rect_shop = rect_shop
         self.layer_shop_ihm = layer_shop_ihm
         self.loot_manager = loot_manager
-        self.locked_buyables = {
-            "money_2": [BuyableElemGroundBase(10, [0, 0, 0], unlock_id="money_3")],
-            "money_3": [BuyableElemGroundBase(30, [0, 0, 0], unlock_id="money_4")],
-            "money_4": [BuyableElemGroundBase(60, [0, 0, 0], unlock_id="money_5")],
-            "money_5": [BuyableElemGroundBase(100, [0, 0, 0], unlock_id="money_6")],
-            "money_6": [BuyableElemGroundBase(150, [0, 0, 0])],
-            "flasks": [
-                BuyableElemGroundBase(50, [2, 2, 0]),
-                BuyableElemGroundBase(50, [2, 0, 2]),
-                BuyableElemGroundBase(50, [0, 2, 2]),
-            ]
-        }
-        self.buyables = [
-            # TODO : crap
-            # BuyableElemGroundBase(5, [0, 0, 0], unlock_id="money_2"),
-            # BuyableElemGroundBase(0, [1, 0, 0], unlock_id="flasks"),
-            # BuyableElemGroundBase(0, [0, 1, 0], unlock_id="flasks"),
-            # BuyableElemGroundBase(0, [0, 0, 1], unlock_id="flasks"),
-        ]
+        self.buyables = buyable_elements
         self.selected_buyable = None
         self.gobjs_resources = []
         self.gobjs_buyables = []
@@ -39,11 +20,6 @@ class MainShop():
             GameObject(Coord(x, 0), "red_cross") for x in range(2, 5)
         ]
         self.render_static_gobjs()
-        self.render_buyables()
-
-    # TODO : on n'aura peut-être pas besoin de ça si on définit tous les buyables dès le début d'une partie.
-    def add_buyable_elem(self, buyable_elem):
-        self.buyables.append(buyable_elem)
         self.render_buyables()
 
     def render_static_gobjs(self):
@@ -113,19 +89,8 @@ class MainShop():
         if bought is None:
             bought = self.selected_buyable
         self.unselect()
-        unlock_id = bought.unlock_id
         if bought.buyable_once:
             self.buyables.remove(bought)
-        if unlock_id is not None:
-            locked_bs = self.locked_buyables.get(unlock_id)
-            if locked_bs is not None:
-                insert_at_start = sum(locked_bs[0].price_flasks) == 0
-                if insert_at_start:
-                    for buyable in locked_bs:
-                        self.buyables.insert(0, buyable)
-                else:
-                    self.buyables.extend(locked_bs)
-                del self.locked_buyables[unlock_id]
         self.render_buyables()
 
     def feedback_too_expensive(self, buyable=None):
@@ -134,8 +99,6 @@ class MainShop():
         y = buyable.y_location
         self.remove_feedback_too_expensive()
         for gobj in self.gobjs_red_crosses:
-            # TO-DO LIB : une vraie fonction pour déplacer un objet dans un layer.
-            # Parce que là, c'est bourrin.
             gobj._coord.y = y
             self.layer_shop_ihm.add_game_object(gobj)
 

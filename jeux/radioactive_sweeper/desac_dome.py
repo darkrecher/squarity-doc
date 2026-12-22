@@ -2,11 +2,7 @@ import squarity
 from squarity import GameObject
 
 from radioactivity_definitions import NAME_FROM_RAD_COLOR
-from constants import GAME_RECT
-from desac_dome_config import DESAC_DOME_CONFIGS
-from fixed_desac_dome import FixedDesacDome
-from desactivation_result import DesacRes, DesactivationResult
-
+from desactivation_result import DesacRes
 
 class DesacDome():
     """
@@ -16,174 +12,61 @@ class DesacDome():
     La personne qui joue devra définir le dôme à mettre dessus.
     """
 
-    def __init__(self, game, pos_upleft, rad_color, shape):
+    def __init__(self, game, coord_upleft, rad_color):
         self.game = game
         self.layer_dome = self.game.layer_movable_objs_1
         self.layer_color_indicator = self.game.layer_movable_objs_2
-        self.shape = shape
-        self.pos_upleft = pos_upleft.clone()
+        self.coord_upleft = coord_upleft.clone()
         self.rad_color = rad_color
-        # Devient False quand le dôme se casse.
-        self.valid = True
-        self.gobj_dome_cur = None
-        self.gobjs_show_selection = []
-        self.gobj_dome_broken = None
-        self.rot_index_cur = 0
+        self.gobj_dome = GameObject(self.coord_upleft, "dome_full")
+        # Liste de gobj à ajouter/enlever pour montrer que ce dôme est sélectionné.
+        self.gobjs_show_selection = [
+            GameObject(self.coord_upleft, "dome_full")
+            for _ in range(3)
+        ]
+        self.gobjs_show_selection.append(
+            GameObject(coord_upleft, "selection_rect_white"),
+        )
+        self.gobjs_show_selection = tuple(self.gobjs_show_selection)
         self.selected = False
         self.selection_rect = squarity.Rect(
-            self.pos_upleft.x, self.pos_upleft.y, 3, 3
+            self.coord_upleft.x, self.coord_upleft.y, 3, 3
         )
         # -- Placement du background --
         # TO-DO LIB : faudrait qu'on puisse directement itérer avec un rect.
         for coord_bg in squarity.Sequencer.iter_on_rect(self.selection_rect):
             self.game.layer_background.remove_at_coord(coord_bg)
-        self.gobj_ground_base = GameObject(pos_upleft, "dome_ground_base")
+        self.gobj_ground_base = GameObject(coord_upleft, "dome_ground_base")
         self.game.layer_background.add_game_object(self.gobj_ground_base)
-
-        if rad_color is not None and shape is not None:
-            self.define_dome(rad_color, shape)
-        else:
-            self.rad_color = None
-            self.shape = None
-
-    def define_dome(self, rad_color, shape):
-        self.rad_color = rad_color
-        self.shape = shape
-        # -- Création des Fixed desactivation dome --
-        # Au max, on a 4 instances de DesacDome, indiquant les différentes positions du dôme.
-        # Quand c'est le dôme circulaire, on a une seule instance.
-        self.dome_rotations = [
-            FixedDesacDome(self.pos_upleft, dome_conf)
-            for dome_conf in DESAC_DOME_CONFIGS[shape]
-        ]
         # -- Placement du game object indiquant la couleur du dôme --
-        sprite_name_col = "dome_color_" + NAME_FROM_RAD_COLOR[self.rad_color]
-        # TO-DO lib : y'en a marre de mettre des "coord.clone()" partout,
+        # TO-DO-LIB : y'en a marre de mettre des "coord.clone()" partout,
         # juste pour décaler une foutue coord.
-        self.coord_color_indic = self.pos_upleft.clone().move_by_vect(x=1, y=1)
+        self.coord_color_indic = self.coord_upleft.clone().move_by_vect(x=1, y=1)
         self.gobj_dome_color = GameObject(
             self.coord_color_indic,
-            sprite_name_col
+            "dome_color_" + NAME_FROM_RAD_COLOR[self.rad_color]
         )
         self.layer_color_indicator.add_game_object(self.gobj_dome_color)
         # -- Placement du game object représentant le dôme --
-        self._show_current_dome()
-
-    def has_dome(self):
-        return (
-            self.rad_color is not None
-            and self.shape is not None
-            and self.valid
-        )
-
-    def get_fixed_dome_cur(self):
-        return self.dome_rotations[self.rot_index_cur]
+        self.layer_dome.add_game_object(self.gobj_dome)
 
     def select(self):
-        print("aaaaa select", self.pos_upleft)
         self.selected = True
         for gobj in self.gobjs_show_selection:
             self.layer_dome.add_game_object(gobj)
 
     def unselect(self):
-        print("aaaaa unselect", self.pos_upleft)
         self.selected = False
         for gobj in self.gobjs_show_selection:
             self.layer_dome.remove_game_object(gobj)
 
-    def break_dome(self):
-        self.valid = False
-        for fixed_desac_dome in self.dome_rotations:
-            fixed_desac_dome.break_dome()
-
-    def repair_dome(self):
-        self.valid = True
-        for fixed_desac_dome in self.dome_rotations:
-            fixed_desac_dome.repair_dome()
-
-    def _show_current_dome(self):
-        was_selected = self.selected
-        if was_selected:
-            self.unselect()
-        if self.gobj_dome_cur is not None:
-            self.layer_dome.remove_game_object(self.gobj_dome_cur)
-
-        dome_rotation_cur = self.get_fixed_dome_cur()
-        self.gobj_dome_cur = dome_rotation_cur.gobj_dome
-        if self.valid:
-            self.gobjs_show_selection = dome_rotation_cur.gobjs_show_selection
-        else:
-            self.gobjs_show_selection = []
-
-        self.layer_dome.add_game_object(self.gobj_dome_cur)
-        if was_selected:
-            self.select()
-
-    def rotate(self, rot_offset):
-        self.rot_index_cur += rot_offset
-        self.rot_index_cur %= len(self.dome_rotations)
-        #print(self.rot_index_cur)
-        self._show_current_dome()
-
     def check_desactivation(self, coord_desac):
-
         if self.game.is_revealed(coord_desac):
-            return DesactivationResult(
-                DesacRes.FAIL_MAIN_TILE_REVEALED,
-                failed_coords=[coord_desac]
-            )
-
-        possible_rotations = [
-            (self.rot_index_cur, [])
-        ]
-        if len(self.dome_rotations) == 4:
-            possible_rotations.extend(
-                [
-                    ((self.rot_index_cur + 1) % 4, (+1, )),
-                    ((self.rot_index_cur - 1) % 4, (-1, )),
-                    ((self.rot_index_cur + 2) % 4, (+1, +1))
-                ]
-            )
-
-        possible_rot_ok = None
-        for rot_index_try, rot_steps in possible_rotations:
-            dome_rotation = self.dome_rotations[rot_index_try]
-            offsets = dome_rotation.offset_positions_to_check
-            all_around_ok = True
-            if all_around_ok:
-                possible_rot_ok = rot_index_try, rot_steps
-                break
-
-        if possible_rot_ok is None:
-            failed_coords = [coord_desac]
-            for d in squarity.dirs.as_list:
-                c = coord_desac.clone().move_dir(d)
-                if GAME_RECT.in_bounds(c) and not self.game.is_revealed(c):
-                    failed_coords.append(c)
-            return DesactivationResult(
-                DesacRes.FAIL_UNREVEALED_TILES,
-                failed_coords=failed_coords
-            )
-
-        rot_index_ok, rot_steps_ok = possible_rot_ok
-        if rot_index_ok == self.rot_index_cur:
-            rot_steps = None
-        else:
-            rot_steps = list(rot_steps_ok)
-
+            return DesacRes.FAIL_MAIN_TILE_REVEALED
         tile = self.game.layer_radact.get_tile(coord_desac)
         if tile.barrel_strength and tile.barrel_color != self.rad_color:
             print("EPIC FAIL! !!")
-            desac_res = DesacRes.FAIL_BREAK_COLOR_MISMATCH
-            rad_color_res = None
+            return DesacRes.FAIL_BREAK_COLOR_MISMATCH
         else:
-            desac_res = DesacRes.SUCCESS
-            rad_color_res=self.rad_color
-
-        return DesactivationResult(
-            desac_res,
-            rot_index=rot_index_ok,
-            rot_steps=rot_steps,
-            rad_color=rad_color_res,
-        )
+            return DesacRes.SUCCESS
 

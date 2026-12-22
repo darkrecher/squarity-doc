@@ -1,6 +1,13 @@
 from enum import Enum
 
 
+class Interactions(Enum):
+    REVEAL_TILE = "reveal_tile"
+    USE_DESAC_DOME = "use_desac_dome"
+    MAIN_SHOP = "main_shop"
+    SELECT_BUILDING_POS = "select_building_pos"
+
+
 class InteracResType(Enum):
     NO_CHANGE = 0
     SET_INTERAC_MODE = 1
@@ -52,18 +59,17 @@ class InteractionBase():
        l'ancien interaction mode pour y revenir plus tard.
      - UNSTACK_INTERAC_MODE : changement, on reprend le dernier interaction mode enregistré.
 
-    Exemple de stack-unstack : on est en mode "utilisation du dôme", on clique sur
-    la shop pour acheter un nouveau dôme. On passe par plusieurs mode d'interaction.
-    Lorsque c'est fait, on revient au mode "utilisation du dôme".
+    Exemple de stack-unstack : bof, rien pour l'instant.
 
-    Lorsqu'on change d'interaction mode (de quelque manière que ce soit), la fonction on_out du mode précédent est appelée, suivi de la fonction on_enter du nouveau mode.
+    Lorsqu'on change d'interaction mode (de quelque manière que ce soit),
+    la fonction on_out du mode précédent est appelée, suivi de la fonction on_enter du nouveau mode.
 
     Si la variable block_other_interactions est True, alors le mode d'interaction ne
     permet pas aux autres modes de prendre la main.
     Les fonctions try_to_change_interaction_mode ne seront pas appelées.
     Exemple de blocage : on est dans le mode "main shop", pour sélectionner quelque chose
-    à acheter. Si on clique sur une case contenant un dôme, ça n'active pas
-    le dôme, parce que c'est pas du tout ça qu'on est en train de faire à ce moment là.
+    à acheter. Si on clique sur une case contenant un dôme, ça n'active pas le dôme,
+    parce que c'est pas du tout ça qu'on est en train de faire à ce moment là.
     """
     def __init__(self, name):
         self.name = name

@@ -1,17 +1,16 @@
-from interaction_base import InteractionBase
+from interaction_base import Interactions, InteractionBase
 
 
 class InteractionRevealTile(InteractionBase):
 
     def __init__(
         self,
-        name,
         layer_radact,
         layer_block,
         loot_manager,
         end_game_with_fail,
     ):
-        super().__init__(name)
+        super().__init__(Interactions.REVEAL_TILE)
         self.layer_radact = layer_radact
         self.layer_block = layer_block
         self.loot_manager = loot_manager

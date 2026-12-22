@@ -14,9 +14,7 @@ class LootManager():
         self.layer_loot = layer_loot
         # TODO : deux coord_dest : shop pour la money, labo pour les flasks.
         self.coord_dest = rect_shop.coord_upleft()
-        # TODO : il faut qu'on puisse configurer le niveau,
-        # pour dire combien on a de money au départ.
-        # Ou alors c'est un objet qui donne la money initiale.
+        # TODO : il faut qu'on puisse configurer le niveau, pour dire combien on a de money au départ.
         self.money = 5
         self.flasks = [0 for _ in range(NB_RAD_COLOR)]
         self.gobjs_loot_moving = []
