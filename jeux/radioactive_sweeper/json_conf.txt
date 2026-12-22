@@ -39,7 +39,7 @@
     "digi_infinity": [288, 64],
 
     "block": [0, 64],
-    "crackled_block": [16, 80],
+    "crackled_block": [128, 288],
     "rad_ylw_source": [32, 64],
     "rad_ylw_barrel": [64, 64],
     "rad_grn_source": [32, 96],

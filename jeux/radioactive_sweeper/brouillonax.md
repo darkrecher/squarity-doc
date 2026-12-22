@@ -897,6 +897,8 @@ Faut pas que ce soit que des rectangles d'isolation, sinon c'est chiant. Il faut
 
 4 différentes * 8 + 3 différentes * 5 + 2 diférentes * 3 + 1 + fiole_blanche * 1
 
+Petit test:
+
 yypggpgygggyygpygpypypgpygppp
 gppggyywwwwpy
 
@@ -910,7 +912,7 @@ gppggyywwwwpy
  - isolateur : 6Kn. upgrade freeshape : 15Kn. upgrade de bord : 30K. upgrade de coin : 40Kn
  - robot qui va réléver automatiquement : 40Kn pour la portée la plus longue
  - flags : 10Kn, upgrade auto desak : 30Kn
- - un bâtiment qui affiche le nombre de pièces et d'XP, et le nombre de barils de chaque couleur, quand on clique dessus. 10Kn (il est bof, ce truc)
+ - un bâtiment qui affiche le nombre de pièces et d'XP, et le nombre de barils de chaque couleur, quand on clique dessus. 10Kn (il est bof, ce truc). ou alors ça affiche les groupes ? Comme ça on peut prévoir à peu près ce qu'on aura comme couleur de fioles.
  - robot qui va enlever un baril désactivé : 20Kn
 
 

@@ -7,7 +7,9 @@ from generic_game_functions import display_ihm_rect
 from interaction_base import InteractionBase, InteracResType, InteracResult
 
 
-
+# TODO : renommer ça en Select Building Position.
+# Parce que ce mode d'interaction ne place pas vraiment de building,
+# il permet juste de choisir où on le met.
 class InteractionPlaceBuilding(InteractionBase):
 
     def __init__(
@@ -16,14 +18,14 @@ class InteractionPlaceBuilding(InteractionBase):
         layer_movable_objs,
         main_shop,
         is_tile_buildable,
-        add_building
+        place_building
     ):
         super().__init__("place_building")
         self.layer_ihm = layer_ihm
         self.layer_movable_objs = layer_movable_objs
         self.main_shop = main_shop
         self.is_tile_buildable = is_tile_buildable
-        self.add_building = add_building
+        self.place_building = place_building
         self.block_other_interactions = True
         self.gobj_cancel_shakable = GameObject(
             self.main_shop.rect_shop.coord_upleft(),
@@ -36,9 +38,20 @@ class InteractionPlaceBuilding(InteractionBase):
         self.building_coord_to_confirm = None
         self.ihm_gobjs = []
 
+    # TODO : si on pouvait passer des paramètres à cette fonction, ce serait cool.
+    # Parce que là, le building à construire est transmis par une imbrication de variables,
+    # qui part de la main_shop. C'est un peu n'importe quoi.
     def on_enter(self):
         self.layer_movable_objs.add_game_object(self.gobj_cancel_shakable)
-        self.building_size = self.main_shop.selected_buyable.building_size
+        if (
+            self.main_shop.selected_buyable
+            and self.main_shop.selected_buyable.associated_building
+        ):
+            self.building_size = self.main_shop.selected_buyable.associated_building.size
+        else:
+            raise Exception(
+                "We must find other ways to transfer the building to build"
+            )
         self.building_coord_to_confirm = None
         self.shake_counter = 0
 
@@ -100,11 +113,7 @@ class InteractionPlaceBuilding(InteractionBase):
             self.ihm_gobjs.append(gobj)
             self.layer_ihm.add_game_object(gobj)
         else:
-            self.add_building(
-                coord,
-                "dome_ground_base",
-                self.main_shop.selected_buyable
-            )
+            self.place_building(coord)
             return InteracResult(None, InteracResType.UNSTACK_INTERAC_MODE)
 
     def on_out(self):

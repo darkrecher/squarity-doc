@@ -89,6 +89,8 @@ class InteractionMainShop(InteractionBase):
                 )
                 return InteracResult(event_result=event_result)
             else:
+                # Si le buyable n'a pas d'associated building, il faut faire autre chose ici.
+                # Mais pour l'instant, on n'a pas d'exemple, donc on laisse comme ça.
                 return InteracResult("place_building")
         return None
 

@@ -9,7 +9,7 @@
 # TODO : dessin de dôme cassé.
 # TODO : quand on vient de poser un dôme, on le sélectionne automatiquement. En général si on vient de s'acheter un truc, c'est pour s'en servir.
 # TODO : le baril désactivé ne doit pas montrer son ancienne couleur. On s'en fout.
-# TODO : image de bloc craquelés
+# TODO : le crackled wall doit être plus craquelé que ça, et un peu foncé.
 
 from constants import INDEX_LEVEL, GAME_RECT
 
@@ -30,6 +30,9 @@ from main_shop import MainShop
 from interaction_main_shop import InteractionMainShop
 from interaction_define_dome import InteractionDefineDome
 from interaction_place_building import InteractionPlaceBuilding
+from buyable_elem import BuyableElemDesacDome
+from buildings import BuildingDesacDome
+from desac_dome_config import DesacDomeShape
 
 
 # Ça changera selon les niveaux.
@@ -77,6 +80,21 @@ class GameModel(squarity.GameModelBase):
         self.rect_shop = squarity.Rect(SHOP_POSITION.x, SHOP_POSITION.y, 2, 2)
         self.loot_manager = LootManager(self.layer_movable_objs_1, self.rect_shop)
         self.main_shop = MainShop(self.rect_shop, self.layer_shop_ihm, self.loot_manager)
+
+        price_and_color = (
+            (5, RadColor.YELLOW),
+            (5, RadColor.GREEN),
+            (10, RadColor.PURPLE),
+        )
+        for price, rad_color in price_and_color:
+            building_desac_dome = BuildingDesacDome(
+                self.place_desac_dome, rad_color
+            )
+            buyable_desac_dome = BuyableElemDesacDome(
+                price, [0, 0, 0], rad_color, building_desac_dome
+            )
+            self.main_shop.add_buyable_elem(buyable_desac_dome)
+
         # TODO : faut pas passer les name en param. C'est en dur dans la classe héritée.
         self.interact_mode_reveal = InteractionRevealTile(
             "reveal_tile",
@@ -122,7 +140,7 @@ class GameModel(squarity.GameModelBase):
             self.layer_movable_objs_1,
             self.main_shop,
             self.is_tile_buildable,
-            self.add_building,
+            self.place_building,
         )
 
         # TODO : faut gérer les interaction_id mieux que ça. Et y'a un nom de variable pourri "name" à changer.
@@ -425,19 +443,19 @@ class GameModel(squarity.GameModelBase):
             ev.add_delayed_callback(squarity.DelayedCallBack(delay_ms, func))
         return ev
 
-    def add_building(self, pos_upleft, building_type, selected_buyable):
-        if building_type != "dome_ground_base":
-            raise NotImplemented("TODO buildings!!")
+    def place_building(self, pos_upleft):
         # TODO : une petite animation de construction de building, ce serait classe !
-        desac_dome = DesacDome(self, pos_upleft, None, None)
-        self.interact_mode_define_dome.add_empty_desac_dome(desac_dome)
-        rect_dome = squarity.Rect(pos_upleft.x, pos_upleft.y, 3, 3)
-        if (
-            selected_buyable is not None
-            and self.main_shop.selected_buyable == selected_buyable
-        ):
-            self.loot_manager.buy(selected_buyable)
-            self.main_shop.acknowledge_buying(selected_buyable)
+        selected_buyable = self.main_shop.selected_buyable
+        if selected_buyable is None:
+            print("Fail place building select buyable")
+            return
+        building = selected_buyable.associated_building
+        if building is None:
+            print("Fail place building building")
+            return
+        rect_dome = squarity.Rect(pos_upleft.x, pos_upleft.y, *building.size)
+        self.loot_manager.buy(selected_buyable)
+        self.main_shop.acknowledge_buying(selected_buyable)
         for c in squarity.Sequencer.iter_on_rect(rect_dome):
             # TODO : là on enlève le barrel, mais faut pas le faire à cet endroit là.
             tile_radact = self.layer_radact.get_tile(c)
@@ -445,12 +463,23 @@ class GameModel(squarity.GameModelBase):
             tile_radact.compute_game_objects()
             tile = self.layer_has_building.get_tile(c)
             tile.has_b = True
+        self.main_shop.unselect()
+        building.func_place_on_area(pos_upleft)
+
+    def place_ground_base(self, pos_upleft):
+        desac_dome = DesacDome(self, pos_upleft, None, None)
+        self.interact_mode_define_dome.add_empty_desac_dome(desac_dome)
 
     def define_dome(self, dome_to_define, rad_color, shape):
         dome_to_define.define_dome(rad_color, shape)
         self.interact_mode_define_dome.remove_empty_desac_dome(dome_to_define)
         self.interact_mode_define_dome.make_dome_unavailable(rad_color, shape)
         self.interact_mode_use_desac_dome.add_desac_dome(dome_to_define)
+
+    def place_desac_dome(self, pos_upleft, rad_color):
+        print("TODO place_desac_dome")
+        desac_dome = DesacDome(self, pos_upleft, rad_color, DesacDomeShape.FULL)
+        self.interact_mode_use_desac_dome.add_desac_dome(desac_dome)
 
     def end_game_with_fail(self, end_game_phrase):
         self.ended_game = True

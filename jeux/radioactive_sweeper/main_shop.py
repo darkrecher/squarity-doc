@@ -3,7 +3,7 @@ from squarity import Coord, GameObject
 
 from constants import GAME_RECT
 from generic_game_functions import compute_gobjs_numeric_value
-from buyable_elem import BuyableElem
+from buyable_elem import BuyableElemGroundBase
 
 
 class MainShop():
@@ -13,22 +13,23 @@ class MainShop():
         self.layer_shop_ihm = layer_shop_ihm
         self.loot_manager = loot_manager
         self.locked_buyables = {
-            "money_2": [BuyableElem(10, [0, 0, 0], "dome_ground_base", unlock_id="money_3")],
-            "money_3": [BuyableElem(30, [0, 0, 0], "dome_ground_base", unlock_id="money_4")],
-            "money_4": [BuyableElem(60, [0, 0, 0], "dome_ground_base", unlock_id="money_5")],
-            "money_5": [BuyableElem(100, [0, 0, 0], "dome_ground_base", unlock_id="money_6")],
-            "money_6": [BuyableElem(150, [0, 0, 0], "dome_ground_base")],
+            "money_2": [BuyableElemGroundBase(10, [0, 0, 0], unlock_id="money_3")],
+            "money_3": [BuyableElemGroundBase(30, [0, 0, 0], unlock_id="money_4")],
+            "money_4": [BuyableElemGroundBase(60, [0, 0, 0], unlock_id="money_5")],
+            "money_5": [BuyableElemGroundBase(100, [0, 0, 0], unlock_id="money_6")],
+            "money_6": [BuyableElemGroundBase(150, [0, 0, 0])],
             "flasks": [
-                BuyableElem(50, [2, 2, 0], "dome_ground_base"),
-                BuyableElem(50, [2, 0, 2], "dome_ground_base"),
-                BuyableElem(50, [0, 2, 2], "dome_ground_base"),
+                BuyableElemGroundBase(50, [2, 2, 0]),
+                BuyableElemGroundBase(50, [2, 0, 2]),
+                BuyableElemGroundBase(50, [0, 2, 2]),
             ]
         }
         self.buyables = [
-            BuyableElem(5, [0, 0, 0], "dome_ground_base", unlock_id="money_2"),
-            BuyableElem(0, [1, 0, 0], "dome_ground_base", unlock_id="flasks"),
-            BuyableElem(0, [0, 1, 0], "dome_ground_base", unlock_id="flasks"),
-            BuyableElem(0, [0, 0, 1], "dome_ground_base", unlock_id="flasks"),
+            # TODO : crap
+            # BuyableElemGroundBase(5, [0, 0, 0], unlock_id="money_2"),
+            # BuyableElemGroundBase(0, [1, 0, 0], unlock_id="flasks"),
+            # BuyableElemGroundBase(0, [0, 1, 0], unlock_id="flasks"),
+            # BuyableElemGroundBase(0, [0, 0, 1], unlock_id="flasks"),
         ]
         self.selected_buyable = None
         self.gobjs_resources = []
@@ -38,6 +39,11 @@ class MainShop():
             GameObject(Coord(x, 0), "red_cross") for x in range(2, 5)
         ]
         self.render_static_gobjs()
+        self.render_buyables()
+
+    # TODO : on n'aura peut-être pas besoin de ça si on définit tous les buyables dès le début d'une partie.
+    def add_buyable_elem(self, buyable_elem):
+        self.buyables.append(buyable_elem)
         self.render_buyables()
 
     def render_static_gobjs(self):
@@ -142,6 +148,7 @@ class MainShop():
         self.selected_buyable = None
 
     def _render_too_expensive(self):
+        # TODO : C'est moche. Il faut assombrir toute la ligne.
         for gobj in self.gobjs_dark:
             self.layer_shop_ihm.remove_game_object(gobj)
         self.gobjs_dark = []

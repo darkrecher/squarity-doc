@@ -1,5 +1,5 @@
 {
-    "url_tileset": "https://raw.githubusercontent.com/darkrecher/squarity-doc/refs/heads/master/jeux/radioactive_sweeper/radioactive_tileset.png",
+    "url_tileset": "https://i.imghos.co/btwHIWuu.png",
     "filename_json_conf": "json_conf.txt",
     "filename_code_main": "main.py",
 
