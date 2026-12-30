@@ -204,6 +204,7 @@ class SquarityGameCompiler():
             self._write_and_include_buffer()
 
     def send_signal(self):
+        # TODO : ça plante si le fichier de signal n'existe pas au départ.
         str_current_signal_index = open(self.pathfile_signal, "r").read()
         current_signal_index = int(str_current_signal_index.strip())
         current_signal_index += 1

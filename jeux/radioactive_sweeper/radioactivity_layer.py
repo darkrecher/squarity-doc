@@ -2,7 +2,7 @@ import squarity
 from squarity import Coord
 
 from constants import GAME_RECT
-from radioactivity_definitions import RadColor, PATTERN_RAD_YELLOW_1, PATTERN_RAD_GREEN_1, PATTERN_RAD_PURPLE_1
+from radioactivity_definitions import RadColor, PATTERN_RAD_YELLOW_1, PATTERN_RAD_GREEN_1, PATTERN_RAD_PURPLE_1, PATTERN_RAD_ORANGE_1, NB_RAD_COLOR
 from rad_tile import RadTile
 
 
@@ -12,6 +12,7 @@ class RadioactivityLayer(squarity.Layer):
             RadColor.YELLOW: PATTERN_RAD_YELLOW_1,
             RadColor.GREEN: PATTERN_RAD_GREEN_1,
             RadColor.PURPLE: PATTERN_RAD_PURPLE_1,
+            RadColor.ORANGE: PATTERN_RAD_ORANGE_1,
     }
 
     def init_with_rad_tiles(self):
@@ -40,7 +41,7 @@ class RadioactivityLayer(squarity.Layer):
     def compute_rad_indicators(self):
 
         for c in squarity.RectIterator(GAME_RECT):
-            self.get_tile(c).rad_strengths[:] = [0, 0, 0]
+            self.get_tile(c).rad_strengths[:] = [0] * NB_RAD_COLOR
 
         for c in squarity.RectIterator(GAME_RECT):
             tile_barrel = self.get_tile(c)

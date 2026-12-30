@@ -5,8 +5,6 @@
 
 # pif paf
 
-# TODO : redessiner les barils, vu de haut.
-# TODO : le baril désactivé ne doit pas montrer son ancienne couleur. On s'en fout.
 # TODO : le crackled wall doit être plus craquelé que ça, et un peu foncé.
 
 from constants import INDEX_LEVEL, GAME_RECT
@@ -17,11 +15,10 @@ from squarity import Coord, GameObject
 
 from generic_game_functions import iter_around
 from init_window_functions import init_window_background, init_window_frame
-from radioactivity_definitions import RadColor
+from radioactivity_definitions import RadColor, NB_RAD_COLOR
 from radioactivity_layer import RadioactivityLayer
 from interaction_base import InteracResType
 from desactivation_result import DesacRes
-from interaction_base import Interactions
 from interaction_reveal_tile import InteractionRevealTile
 from desac_dome import DesacDome
 from interaction_use_desac_dome import InteractionUseDesacDome
@@ -82,6 +79,7 @@ class GameModel(squarity.GameModelBase):
             (5, RadColor.YELLOW),
             (5, RadColor.GREEN),
             (10, RadColor.PURPLE),
+            (10, RadColor.ORANGE),
         )
         buyable_elements = []
         for price, rad_color in price_and_color:
@@ -89,7 +87,7 @@ class GameModel(squarity.GameModelBase):
                 self.place_desac_dome, rad_color
             )
             buyable_desac_dome = BuyableElemDesacDome(
-                price, [0, 0, 0], rad_color, building_desac_dome
+                price, [0] * NB_RAD_COLOR, rad_color, building_desac_dome
             )
             buyable_elements.append(buyable_desac_dome)
         self.main_shop = MainShop(
@@ -181,11 +179,11 @@ class GameModel(squarity.GameModelBase):
                 random.randrange(0, self.w),
                 random.randrange(0, self.h)
             )
-            barrel_color = random.choice((RadColor.YELLOW, RadColor.GREEN, RadColor.PURPLE))
+            barrel_color = random.choice((RadColor.YELLOW, RadColor.GREEN, RadColor.PURPLE, RadColor.ORANGE))
             # booo !!
             if _ == 0:
                 coord_barrel = Coord(9, 3)
-                barrel_color = RadColor.PURPLE
+                barrel_color = RadColor.ORANGE
             if not forbidden_rect_1.in_bounds(coord_barrel): # and not forbidden_rect_2.in_bounds(coord_barrel):
                 tile_radact = self.layer_radact.get_tile(coord_barrel)
                 no_barrel_around = all(
@@ -235,7 +233,7 @@ class GameModel(squarity.GameModelBase):
             #    random.randrange(0, self.w),
             #    random.randrange(0, self.h)
             #)
-            barrel_color = random.choice((RadColor.YELLOW, RadColor.GREEN, RadColor.PURPLE))
+            barrel_color = random.choice((RadColor.YELLOW, RadColor.GREEN, RadColor.PURPLE, RadColor.ORANGE))
             #if not forbidden_rect_1.in_bounds(coord_barrel):
             self.layer_radact.add_barrel(coord_barrel, barrel_color)
 

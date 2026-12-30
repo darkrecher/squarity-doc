@@ -1,7 +1,7 @@
 import squarity
 from squarity import GameObject
 
-from radioactivity_definitions import RadColor, NAME_FROM_RAD_COLOR
+from radioactivity_definitions import RadColor, NAME_FROM_RAD_COLOR, NB_RAD_COLOR
 from generic_game_functions import display_numeric_value
 
 
@@ -9,7 +9,7 @@ class RadTile(squarity.Tile):
 
     def __init__(self, layer_owner, coord):
         super().__init__(layer_owner, coord)
-        self.rad_strengths = [0, 0, 0]
+        self.rad_strengths = [0] * NB_RAD_COLOR
         # Lorsque le barrel a été trouvé, on garde la couleur, mais on indique une strength de 0.
         self.barrel_color = None
         self.barrel_strength = None
@@ -47,7 +47,7 @@ class RadTile(squarity.Tile):
                 # TO-DO LIB : re du yo-yo.
                 gobj_src = GameObject(self._coord, f"rad_indic_hid")
                 self.layer_owner.add_game_object(gobj_src)
-            gobj_barrel = GameObject(self._coord, f"rad_{sprite_col}_barrel")
+            gobj_barrel = GameObject(self._coord, "rad_barrel")
             self.layer_owner.add_game_object(gobj_barrel)
 
         else:

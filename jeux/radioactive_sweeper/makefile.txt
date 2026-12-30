@@ -1,5 +1,5 @@
 {
-    "url_tileset": "https://i.imghos.co/btwHIWuu.png",
+    "url_tileset": "https://i.imghos.co/UocRIVzz.png",
     "filename_json_conf": "json_conf.txt",
     "filename_code_main": "main.py",
 

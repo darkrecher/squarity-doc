@@ -26,8 +26,8 @@ class MainShop():
         self.layer_shop_ihm.add_game_object(
             GameObject(Coord(1, 1), "shopkeeper")
         )
-        coord_cur = Coord(13, 2)
-        for sprite_name in ["money", "flask_ylw", "flask_grn", "flask_prp"]:
+        coord_cur = Coord(9, 2)
+        for sprite_name in ["money", "flask_ylw", "flask_grn", "flask_prp", "flask_orn"]:
             gobj = GameObject(
                 coord_cur,
                 sprite_name,
@@ -62,7 +62,7 @@ class MainShop():
         for gobj in self.gobjs_resources:
             self.layer_shop_ihm.remove_game_object(gobj)
         self.gobjs_resources = []
-        cur_x = 12
+        cur_x = 8
         money, flasks = self.loot_manager.get_amount()
         vals = [money] + flasks
         for val in vals:
