@@ -26,6 +26,7 @@ from loot_manager import LootManager
 from main_shop import MainShop
 from interaction_main_shop import InteractionMainShop
 from interaction_select_building_pos import InteractionSelectBuildingPos
+from interaction_isolate_zone import InteractionIsolateZone
 from buyable_elem import BuyableElemDesacDome
 from buildings import BuildingDesacDome
 
@@ -131,12 +132,16 @@ class GameModel(squarity.GameModelBase):
             self.is_tile_buildable,
             self.place_building,
         )
+        self.interact_mode_isolate_zone = InteractionIsolateZone(
+            self.layer_block
+        )
 
         interaction_modes_temp = (
             self.interact_mode_reveal,
             self.interact_mode_use_desac_dome,
             self.interact_mode_main_shop,
             self.interact_mode_select_building_pos,
+            self.interact_mode_isolate_zone,
         )
         self.interaction_modes = {
             interact_mode.name: interact_mode
@@ -400,6 +405,29 @@ class GameModel(squarity.GameModelBase):
         score = self.loot_manager.get_score()
         print(f"score: {score}")
 
+    def process_interac_result(self, interac_result):
+        irt = interac_result.interac_res_type
+        if irt == InteracResType.SET_INTERAC_MODE:
+            self.cur_interac_mode.on_out()
+            self.cur_interac_mode = self.interaction_modes[
+                interac_result.next_interac_id
+            ]
+            self.cur_interac_mode.on_enter()
+            print("new interac mode:", self.cur_interac_mode.name)
+        elif irt == InteracResType.STACK_INTERAC_MODE:
+            # TODO : ne garder que les X derniers éléments de la stack, sinon ça n'a aucun sens.
+            self.stacked_interact_mode.append(self.cur_interac_mode)
+            self.cur_interac_mode = self.interaction_modes[
+                interac_result.next_interac_id
+            ]
+            self.cur_interac_mode.on_enter()
+            print("stacking. new is:", self.cur_interac_mode.name)
+            print("stack is ", self.stacked_interact_mode)
+        elif irt == InteracResType.UNSTACK_INTERAC_MODE:
+            self.cur_interac_mode.on_out()
+            self.cur_interac_mode = self.stacked_interact_mode.pop()
+            print("unstack. back to:", self.cur_interac_mode.name)
+
     def on_click(self, coord):
         # TODO : ceci devrait être un interaction mode, mais vu qu'il va dégager assez vite, on le garde là pour l'instant.
         if self.ended_game:
@@ -408,7 +436,7 @@ class GameModel(squarity.GameModelBase):
 
         interac_result = None
         if not self.cur_interac_mode.block_other_interactions:
-            for interac_mode_name, interaction_mode in self.interaction_modes.items():
+            for interaction_mode in self.interaction_modes.values():
                 if interaction_mode.can_change_interaction_mode and self.cur_interac_mode != interaction_mode:
                     interac_result = interaction_mode.try_to_change_interaction_mode(coord)
                     if interac_result is not None:
@@ -418,31 +446,16 @@ class GameModel(squarity.GameModelBase):
             interac_result = self.cur_interac_mode.process_click(coord)
 
         if interac_result is not None:
-            irt = interac_result.interac_res_type
-            if irt == InteracResType.SET_INTERAC_MODE:
-                self.cur_interac_mode.on_out()
-                self.cur_interac_mode = self.interaction_modes[
-                    interac_result.next_interac_id
-                ]
-                self.cur_interac_mode.on_enter()
-                print("new interac mode:", self.cur_interac_mode.name)
-            elif irt == InteracResType.STACK_INTERAC_MODE:
-                self.stacked_interact_mode.append(self.cur_interac_mode)
-                self.cur_interac_mode = self.interaction_modes[
-                    interac_result.next_interac_id
-                ]
-                self.cur_interac_mode.on_enter()
-                print("stacking. new is:", self.cur_interac_mode.name)
-                print("stack is ", self.stacked_interact_mode)
-            elif irt == InteracResType.UNSTACK_INTERAC_MODE:
-                self.cur_interac_mode.on_out()
-                self.cur_interac_mode = self.stacked_interact_mode.pop()
-                print("unstack. back to:", self.cur_interac_mode.name)
+            self.process_interac_result(interac_result)
             event_result = interac_result.event_result
         else:
             event_result = None
-
         self.loot_manager.remove_ended_anim_gobjs()
-
         return event_result
+
+    def on_button_action(self, action_name):
+        print(action_name)
+        interac_result = self.interact_mode_isolate_zone.process_action(self.cur_interac_mode)
+        if interac_result is not None:
+            self.process_interac_result(interac_result)
 

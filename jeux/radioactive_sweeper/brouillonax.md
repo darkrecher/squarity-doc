@@ -917,3 +917,18 @@ gppggyywwwwpy
 
 
 église (si le niveau est fini), mais on la met pas dans la liste
+
+
+## Algo à l'arrache pour déterminer le plus petit rectangle englobant d'un truc
+
+ - Lister toutes les lignes horizontales vides, au dessus et en-dessous de la case sélectionnée, et qui contiennent la case vide ayant l'abscisse de la case sélectionnée.
+ - Lister toutes les lignes verticales vides, à gauche et à droite de la case sélectionnées, et qui contiennent la case vide ayant l'ordonnée se la case sélectionnée.
+- partir de la ligne au-dessus la plus proche, trouver une ligne connectée à droite (la plus proche), puis une ligne connectée en dessous (la plus proche), etc. Si on arrive à faire un tour complet, c'est gagné, et c'est le plus petit rectangle englobant. Sinon, faut on essaie le suivant.
+
+Bon, ça fait 4 boucles imbriquées, mais la plupart s'arrêtent assez vite, donc ça devrait aller.
+
+Et sinon, vérif initiale de base (pour notre cas particulier du rectangle d'isolation). Dans le carré de 3x3 autour de la case sélectionnée, il faut qu'il y ait au moins une case non révélée. Sinon ça n'a aucun sens de faire un rectangle à cet endroit là.
+
+
+
+

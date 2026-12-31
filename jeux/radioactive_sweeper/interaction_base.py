@@ -6,6 +6,7 @@ class Interactions(Enum):
     USE_DESAC_DOME = "use_desac_dome"
     MAIN_SHOP = "main_shop"
     SELECT_BUILDING_POS = "select_building_pos"
+    ISOLATE_ZONE = "isolate_zone"
 
 
 class InteracResType(Enum):
