@@ -105,6 +105,15 @@
     "ihm_green_tick": [608, 160],
     "selection_rect_white": [0, 288, 96, 96],
 
+    "isolation_rect_0": [480, 0],
+    "isolation_rect_1": [512, 0],
+    "isolation_rect_2": [512, 32],
+    "isolation_rect_3": [512, 64],
+    "isolation_rect_4": [480, 64],
+    "isolation_rect_5": [448, 64],
+    "isolation_rect_6": [448, 32],
+    "isolation_rect_7": [448, 0],
+
     "background": [0, 128]
   },
   "show_code_at_start": true,

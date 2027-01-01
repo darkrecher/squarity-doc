@@ -24,6 +24,7 @@ from desac_dome import DesacDome
 from interaction_use_desac_dome import InteractionUseDesacDome
 from loot_manager import LootManager
 from main_shop import MainShop
+from isolation_zone_manager import IsolationZoneManager
 from interaction_main_shop import InteractionMainShop
 from interaction_select_building_pos import InteractionSelectBuildingPos
 from interaction_isolate_zone import InteractionIsolateZone
@@ -57,7 +58,7 @@ class GameModel(squarity.GameModelBase):
         # TODO : Faudrait plus, sinon ça mérite pas de créer un layer pour ça.
         self.layer_ihm = squarity.Layer(self, self.w, self.h, False)
         self.layers.append(self.layer_ihm)
-        # Contient les objets : dome_color_xxxx
+        # Contient les objets : dome_color_xxxx et le isolation rect
         self.layer_movable_objs_2 = squarity.Layer(self, self.w, self.h, True)
         self.layers.append(self.layer_movable_objs_2)
         self.layer_window_bg = squarity.Layer(self, self.w, self.h, False)
@@ -97,6 +98,10 @@ class GameModel(squarity.GameModelBase):
             self.loot_manager,
             buyable_elements,
         )
+        self.isolation_zone_manager = IsolationZoneManager(
+            self.layer_block,
+            self.layer_movable_objs_2,
+        )
 
         self.interact_mode_reveal = InteractionRevealTile(
             self.layer_radact,
@@ -133,7 +138,7 @@ class GameModel(squarity.GameModelBase):
             self.place_building,
         )
         self.interact_mode_isolate_zone = InteractionIsolateZone(
-            self.layer_block
+            self.isolation_zone_manager
         )
 
         interaction_modes_temp = (
